@@ -1,0 +1,13 @@
+type,date,title,note
+hours,Mon,Closed,
+hours,Tue,10 am – 6 pm,
+hours,Wed,10 am – 6 pm,
+hours,Thu,10 am – 8 pm,Late night browsing
+hours,Fri,10 am – 6 pm,
+hours,Sat,9 am – 5 pm,
+hours,Sun,12 pm – 4 pm,
+event,-12,Holiday Book Swap,Past event: hidden automatically (demo of past events dropping off)
+event,+2,Children's Story Hour,11 am. Winter stories and hot cocoa. Free.
+event,+5,Author Night: Local Poets,"7 pm. Three readings, then questions. Free."
+event,+16,Used Book Sale,All day. Fill a bag for $10.
+event,+30,Book Club: First Pick of the Year,6:30 pm. Ask at the counter for this month's title.

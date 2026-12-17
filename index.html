@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo Bookshop: hours and events (DEMO)</title>
+<style>
+@font-face { font-family: Newsreader; src: url('fonts/newsreader-latin.woff2') format('woff2'); font-weight: 200 800; }
+@font-face { font-family: Geist; src: url('fonts/geist-latin.woff2') format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html { background: #f6f1e8; }
+body { margin: 0; color: #221f1b; font: 16px/1.5 Geist, Helvetica, sans-serif; }
+.demo { background: #2f5d4a; color: #f7f3ec; text-align: center; font: 600 11px/1.4 Geist, sans-serif; letter-spacing: .16em; text-transform: uppercase; padding: 9px 16px; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 48px; }
+header { border-bottom: 1.5px solid #221f1b; padding-bottom: 14px; }
+.kick { font: 600 11px Geist, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #2f5d4a; }
+h1 { font: 500 36px/1.1 Newsreader, Georgia, serif; margin: 6px 0 0; }
+.tag { font: italic 400 18px/1.35 Newsreader, Georgia, serif; color: #4a4339; margin: 6px 0 0; }
+.sheetnote { margin: 14px 0 0; background: #eef3ee; border: 1px solid #cfdcd2; border-radius: 10px; padding: 10px 14px; font-size: 15px; color: #1f3d31; }
+.sheetnote .dm { display: block; font-size: 13px; color: #4a4339; margin-top: 2px; }
+.date .yr { display: block; font: 600 11px Geist, sans-serif; color: #6b6255; padding-bottom: 2px; }
+.cols { display: grid; gap: 28px; margin-top: 24px; }
+h2 { font: 500 26px/1.2 Newsreader, Georgia, serif; margin: 0 0 12px; }
+.card { background: #fff; border: 1px solid #e4dccd; border-radius: 14px; padding: 20px 20px 8px; }
+.today { display: inline-block; font: 600 12px Geist, sans-serif; letter-spacing: .04em; background: #2f5d4a; color: #f7f3ec; padding: 4px 10px; border-radius: 99px; margin-bottom: 8px; }
+.hrs { list-style: none; margin: 0; padding: 0; }
+.hrs li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid #e4dccd; }
+.hrs li:first-child { border-top: 0; }
+.hrs .d { font-weight: 600; } .hrs .n { display: block; font-size: 13px; color: #6b6255; font-weight: 400; }
+.hrs .t { text-align: right; white-space: nowrap; }
+.hrs li.now { background: #eef3ee; margin: 0 -12px; padding-left: 12px; padding-right: 12px; border-radius: 8px; border-top-color: transparent; }
+.hrs li.closed .t { color: #6b6255; }
+.evs { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.ev { display: grid; grid-template-columns: 64px 1fr; gap: 16px; background: #fff; border: 1px solid #e4dccd; border-radius: 14px; padding: 16px; }
+.date { text-align: center; background: #f6f1e8; border-radius: 10px; padding: 8px 0; align-self: start; }
+.date .m { display: block; font: 600 11px Geist, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #2f5d4a; }
+.date .dn { display: block; font: 500 28px/1.1 Newsreader, Georgia, serif; }
+.ev h3 { font: 500 21px/1.2 Newsreader, Georgia, serif; margin: 0; text-wrap: balance; }
+.ev .wd { font-size: 13px; color: #6b6255; margin-top: 2px; }
+.ev p { margin: 6px 0 0; color: #4a4339; max-width: 60ch; }
+.empty, .err { color: #4a4339; font: italic 18px/1.4 Newsreader, Georgia, serif; }
+.how { margin-top: 32px; background: #2f5d4a; color: #f7f3ec; border-radius: 14px; padding: 22px 22px 20px; }
+.how h2 { color: #f7f3ec; font-size: 23px; margin-bottom: 6px; }
+.how p { margin: 6px 0 0; max-width: 62ch; }
+.how .sm { font-size: 13px; opacity: .85; }
+@media (min-width: 800px) {
+  .wrap { padding: 44px 40px 56px; }
+  h1 { font-size: 46px; }
+  .cols { grid-template-columns: 340px 1fr; gap: 44px; align-items: start; }
+}
+</style>
+</head>
+<body>
+<div class="demo">Demo: a made-up shop with sample data</div>
+<div class="wrap">
+  <header>
+    <div class="kick">Demo Bookshop</div>
+    <h1>Hours &amp; events</h1>
+    <p class="tag">This week's hours and what's on at the shop.</p>
+    <p class="sheetnote"><b>This page reads from a Google Sheet:</b> edit the sheet, the page updates. <span class="dm">In this demo, a sample file stands in for the sheet.</span></p>
+  </header>
+  <div class="cols">
+    <section aria-labelledby="h-hours">
+      <h2 id="h-hours">Opening hours</h2>
+      <div class="card"><div id="today"></div><ul class="hrs" id="hours"></ul></div>
+    </section>
+    <section aria-labelledby="h-ev">
+      <h2 id="h-ev">Coming up</h2>
+      <ul class="evs" id="events"></ul>
+    </section>
+  </div>
+  <aside class="how">
+    <h2>How the owner updates it</h2>
+    <p>With a connected Google Sheet, you can update hours and events from your phone. Once the published sheet refreshes, visitors see the changes when they reload. Past events drop off by themselves.</p>
+    <p class="sm">The shop, hours and events are fictional. The sample event dates move with today&rsquo;s date.</p>
+  </aside>
+</div>
+<script>
+// One line to change: point this at a Google Sheet "Publish to web, CSV" link.
+const SHEET_CSV_URL = "sample-data.csv";
+
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const FULL = {Sun:"Sunday",Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday"};
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function parseCSV(text) {
+  const rows = []; let row = [], f = "", q = false;
+  text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i+1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const head = rows.shift().map(h => h.trim().toLowerCase());
+  return rows.filter(r => r.some(x => x.trim())).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+
+function render(rows) {
+  const now = new Date(), todayKey = DAYS[now.getDay()], todayStr = ymd(now);
+  const hours = document.getElementById("hours");
+  const order = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const hr = rows.filter(r => r.type.toLowerCase() === "hours")
+    .sort((a, b) => order.indexOf(a.date.slice(0,3)) - order.indexOf(b.date.slice(0,3)));
+  hr.forEach(r => {
+    const k = r.date.slice(0,3);
+    const li = el("li", (k === todayKey ? "now " : "") + (/closed/i.test(r.title) ? "closed" : ""));
+    const d = el("span", "d", FULL[k] || r.date);
+    if (r.note) d.appendChild(el("span", "n", r.note));
+    li.append(d, el("span", "t", r.title));
+    hours.appendChild(li);
+  });
+  const t = hr.find(r => r.date.slice(0,3) === todayKey);
+  if (t) document.getElementById("today").appendChild(el("span", "today", /closed/i.test(t.title) ? "Closed today" : "Today\u2019s hours \u00b7 " + t.title));
+
+  // Demo convenience: a date like "+9" means 9 days from today, so sample events never go stale. Real sheets use YYYY-MM-DD.
+  rows.forEach(r => { if (/^[+-]\d+$/.test(r.date)) { const x = new Date(now.getFullYear(), now.getMonth(), now.getDate() + Number(r.date)); r.date = ymd(x); } });
+  const evs = rows.filter(r => r.type.toLowerCase() === "event" && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.date >= todayStr)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const ul = document.getElementById("events");
+  if (!evs.length) ul.appendChild(el("li", "empty", "No events on the calendar right now. Check back soon."));
+  evs.forEach(r => {
+    const [y, m, d] = r.date.split("-").map(Number);
+    const dt = new Date(y, m-1, d);
+    const li = el("li", "ev"), box = el("div", "date"), body = el("div");
+    box.append(el("span", "m", MONTHS[m-1]), el("span", "dn", String(d)));
+    if (y !== now.getFullYear()) box.appendChild(el("span", "yr", String(y)));
+    body.append(el("h3", "", r.title), el("div", "wd", FULL[DAYS[dt.getDay()]]));
+    if (r.note) body.appendChild(el("p", "", r.note));
+    li.append(box, body); ul.appendChild(li);
+  });
+}
+fetch(SHEET_CSV_URL, { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => render(parseCSV(t)))
+  .catch(() => { document.getElementById("events").appendChild(el("li", "err", "Couldn't load the schedule. Please call the shop.")); });
+</script>
+</body>
+</html>
